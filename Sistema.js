@@ -1,10 +1,11 @@
-class turno {
+class Turno {
     constructor(id, dniPaciente, especialidad, fecha, hora = "") {
         this.id = id;
         this.dniPaciente = dniPaciente;
         this.especialidad = especialidad;
         this.fecha = fecha;
         this.hora = hora;
+        this.estado = "Pendiente";
     }
     getId() {
         return this.id;
@@ -121,6 +122,41 @@ class SistemaTurno {
         }
         return mayor + 1;
     }
+
+    listarTurnos() {
+        return this.turnos;
+    }
+
+    listarTurnosPorDNI(dni) {
+        let resultado = [];
+        for (let i = 0; i < this.turnos.length; i++) {
+            if (this.turnos[i].dniPaciente == dni) {
+                resultado.push(this.turnos[i]);
+            }
+        }
+        return resultado;
+    }
+
+    cancelarTurno(id) {
+        let turno = this.buscarTurno(id);
+        if (turno == null || turno.estado === "Cancelado") {
+            return false;
+        }
+        turno.estado = "Cancelado";
+        this.guardarDatos();
+        return true;
+    }
+
+    eliminarTurno(id) {
+        for (let i = 0; i < this.turnos.length; i++) {
+            if (this.turnos[i].id == id) {
+                this.turnos.splice(i, 1);
+                this.guardarDatos();
+                return true;
+            }
+        }
+        return false;
+    }
 }
 
 const sistema = new SistemaTurno();
@@ -163,12 +199,151 @@ if (formTurno) {
             return;
         }
 
-        const nuevoTurno = new turno(sistema.generarIdTurno(), dni, especialidad, fecha);
+        const nuevoTurno = new Turno(sistema.generarIdTurno(), dni, especialidad, fecha);
         if (sistema.registrarTurno(nuevoTurno)) {
             alert("Turno agendado con éxito.");
+            mostrarTurnos(sistema.listarTurnos());
             formTurno.reset();
         } else {
             alert("Ese horario y especialidad ya están ocupados.");
         }
     });
 }
+
+const btnVerPacientes = document.getElementById("btnVerPacientes");
+const listaPacientes = document.getElementById("listaPacientes");
+
+if (btnVerPacientes && listaPacientes) {
+    btnVerPacientes.addEventListener("click", function () {
+        if (sistema.pacientes.length === 0) {
+            listaPacientes.innerHTML = "<p class='text-muted'>No hay pacientes registrados todavía.</p>";
+            return;
+        }
+
+        let html = "<ul class='list-group'>";
+        for (let i = 0; i < sistema.pacientes.length; i++) {
+            let p = sistema.pacientes[i];
+            html += `<li class="list-group-item">
+                <strong>${p.nombre} ${p.apellido}</strong> — DNI: ${p.dni} (Nac.: ${p.fechaNacimiento})
+            </li>`;
+        }
+        html += "</ul>";
+        listaPacientes.innerHTML = html;
+    });
+}
+
+const btnVerTurnos = document.getElementById("btnVerTurnos");
+const listaTurnos = document.getElementById("listaTurnos");
+
+if (btnVerTurnos && listaTurnos) {
+    btnVerTurnos.addEventListener("click", function () {
+        if (sistema.turnos.length === 0) {
+            listaTurnos.innerHTML = "<p class='text-muted'>No hay turnos agendados todavía.</p>";
+            return;
+        }
+
+        let html = "<ul class='list-group'>";
+        for (let i = 0; i < sistema.turnos.length; i++) {
+            let t = sistema.turnos[i];
+            let pac = sistema.buscarPaciente(t.dniPaciente);
+            let nombrePac = pac ? `${pac.nombre} ${pac.apellido}` : "DNI no registrado";
+
+            html += `<li class="list-group-item">
+                <strong>Turno #${t.id}</strong> — ${nombrePac} (DNI: ${t.dniPaciente}) |
+                ${t.especialidad} | Fecha: ${t.fecha}
+            </li>`;
+        }
+        html += "</ul>";
+        listaTurnos.innerHTML = html;
+    });
+}
+
+const tablaTurnos = document.getElementById("tablaTurnos");
+const buscarDNI = document.getElementById("buscarDNI");
+const btnBuscar = document.getElementById("btnBuscar");
+const btnMostrarTodos = document.getElementById("btnMostrarTodos");
+
+function mostrarTurnos(listaTurnos) {
+    if (!tablaTurnos) return;
+
+    tablaTurnos.replaceChildren();
+
+    for (let i = 0; i < listaTurnos.length; i++) {
+        let turno = listaTurnos[i];
+        let fila = document.createElement("tr");
+
+        let paciente = sistema.buscarPaciente(turno.dniPaciente);
+        let nombrePaciente = "Paciente no encontrado";
+        if (paciente != null) {
+            nombrePaciente = paciente.nombre + " " + paciente.apellido;
+        }
+
+        let datos = [
+            turno.id,
+            turno.dniPaciente,
+            nombrePaciente,
+            turno.especialidad,
+            turno.fecha,
+            turno.hora || "",
+            turno.estado || "Pendiente"
+        ];
+
+        for (let j = 0; j < datos.length; j++) {
+            let celda = document.createElement("td");
+            celda.textContent = datos[j];
+            fila.appendChild(celda);
+        }
+
+        let celdaAcciones = document.createElement("td");
+
+        if (turno.estado !== "Cancelado") {
+            let btnCancelar = document.createElement("button");
+            btnCancelar.type = "button";
+            btnCancelar.textContent = "Cancelar";
+            btnCancelar.className = "btn btn-warning btn-sm me-1";
+            btnCancelar.addEventListener("click", function () {
+                if (confirm("¿Desea cancelar este turno?")) {
+                    sistema.cancelarTurno(turno.id);
+                    mostrarTurnos(sistema.listarTurnos());
+                }
+            });
+            celdaAcciones.appendChild(btnCancelar);
+        }
+
+        let btnEliminar = document.createElement("button");
+        btnEliminar.type = "button";
+        btnEliminar.textContent = "Eliminar";
+        btnEliminar.className = "btn btn-danger btn-sm";
+        btnEliminar.addEventListener("click", function () {
+            if (confirm("¿Desea eliminar definitivamente este turno?")) {
+                sistema.eliminarTurno(turno.id);
+                mostrarTurnos(sistema.listarTurnos());
+            }
+        });
+        celdaAcciones.appendChild(btnEliminar);
+
+        fila.appendChild(celdaAcciones);
+        tablaTurnos.appendChild(fila);
+    }
+}
+
+if (btnBuscar && buscarDNI) {
+    btnBuscar.addEventListener("click", function () {
+        let dni = buscarDNI.value.trim();
+        if (dni === "") {
+            alert("Ingrese un DNI para realizar la búsqueda.");
+            return;
+        }
+        let resultado = sistema.listarTurnosPorDNI(dni);
+        mostrarTurnos(resultado);
+    });
+}
+
+if (btnMostrarTodos && buscarDNI) {
+    btnMostrarTodos.addEventListener("click", function () {
+        buscarDNI.value = "";
+        mostrarTurnos(sistema.listarTurnos());
+    });
+}
+
+mostrarTurnos(sistema.listarTurnos());
