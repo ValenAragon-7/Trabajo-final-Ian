@@ -173,6 +173,11 @@
             <div class="mt-4">
                 <button type="button" id="btnVerTurnos" class="btn btn-outline-success btn-sm">Ver turnos agendados</button>
                 <div id="listaTurnos" class="mt-3"></div>
+                <p id="resultadoTurno" class="mt-3"></p>
+                <div class="d-flex gap-2 mt-2">
+                    <button type="button" id="btnCancelarTurno" class="btn btn-warning btn-sm">Cancelar turno por ID</button>
+                    <button type="button" id="btnEliminarTurno" class="btn btn-danger btn-sm">Eliminar turno por ID</button>
+                </div>
             </div>
 
             <hr class="my-4">
@@ -190,25 +195,6 @@
                     <button type="button" id="btnBuscar" class="btn btn-verde">Buscar</button>
                     <button type="button" id="btnMostrarTodos" class="btn btn-secondary">Mostrar Todos</button>
                 </div>
-            </div>
-
-            <div class="table-responsive mt-3">
-                <table class="table table-bordered table-striped align-middle">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>DNI</th>
-                            <th>Paciente</th>
-                            <th>Especialidad</th>
-                            <th>Fecha</th>
-                            <th>Hora</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tablaTurnos">
-                    </tbody>
-                </table>
             </div>
         </section>
     </div>
