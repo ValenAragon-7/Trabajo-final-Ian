@@ -49,3 +49,8 @@ body {
     color: white;
     transform: translateY(-1px);
 }
+
+#tablaTurnos th {
+    background-color: #e8f5e9;
+    color: #146c43;
+}

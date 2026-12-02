@@ -98,8 +98,6 @@
             </div>
         </section>
 
-        <!-- la setshion de empleados feos-->
-
         <section id="empleados" class="caja p-4 rounded mb-5">
             <h2 class="h3 mb-3">Registro de Empleados</h2>
             <form>
@@ -135,8 +133,6 @@
             </form>
         </section>
 
-        <!-- la setshion de turnitos feos-->
-
         <section id="turnos" class="caja p-4 rounded mb-5">
             <h2 class="h3 mb-3">Agendar Turno</h2>
             <form>
@@ -151,6 +147,15 @@
                 </div>
 
                 <div class="mb-3">
+                    <label for="T_tipo" class="form-label">Tipo de Atención:</label>
+                    <select id="T_tipo" class="form-select">
+                        <option value="Consulta" selected>Consulta clínica o especialista</option>
+                        <option value="Resultados">Entrega de resultados</option>
+                        <option value="Estudio">Realización de estudio</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
                     <label for="T_especialidad" class="form-label">Especialidad solicitada:</label>
                     <select id="T_especialidad" class="form-select">
                         <option value="" selected disabled>Seleccione una especialidad</option>
@@ -159,12 +164,26 @@
                         <option value="Cardiologia">Cardiología</option>
                         <option value="Dermatologia">Dermatología</option>
                         <option value="Traumatologia">Traumatología</option>
+                        <option value="Laboratorio">Laboratorio</option>
+                        <option value="Radiologia">Radiología</option>
                     </select>
                 </div>
 
                 <div class="mb-3">
                     <label for="T_fecha" class="form-label">Fecha del turno:</label>
                     <input type="date" id="T_fecha" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label for="T_hora" class="form-label">Horario:</label>
+                    <select id="T_hora" class="form-select">
+                        <option value="">Sin horario fijo</option>
+                        <option value="08:00">08:00</option>
+                        <option value="09:00">09:00</option>
+                        <option value="10:00">10:00</option>
+                        <option value="11:00">11:00</option>
+                        <option value="12:00">12:00</option>
+                    </select>
                 </div>
 
                 <button type="submit" class="btn btn-verde">Agendar Turno</button>
@@ -182,7 +201,10 @@
 
             <hr class="my-4">
 
-            <h3 class="h4 mb-3">Turnos Registrados</h3>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h3 class="h4 mb-0">Turnos Registrados</h3>
+                <button type="button" id="btnNuevoTurno" class="btn btn-verde btn-sm">Registrar Nuevo Turno</button>
+            </div>
 
             <div class="row g-2 align-items-center mb-3">
                 <div class="col-auto">
@@ -195,6 +217,82 @@
                     <button type="button" id="btnBuscar" class="btn btn-verde">Buscar</button>
                     <button type="button" id="btnMostrarTodos" class="btn btn-secondary">Mostrar Todos</button>
                 </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>DNI</th>
+                            <th>Paciente</th>
+                            <th>Tipo de Atención</th>
+                            <th>Especialidad</th>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaTurnos"></tbody>
+                </table>
+            </div>
+
+            <div id="formularioGestion" class="border rounded p-3 mt-4 bg-light" hidden>
+                <h4 id="tituloFormulario" class="h5 mb-3 text-success">Registrar nuevo turno</h4>
+                <form id="formGestionTurno">
+                    <input type="hidden" id="idTurno">
+
+                    <div class="mb-3">
+                        <label for="dniGestion" class="form-label">DNI del Paciente:</label>
+                        <input type="number" id="dniGestion" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="tipoGestion" class="form-label">Tipo de Atención:</label>
+                        <select id="tipoGestion" class="form-select" required>
+                            <option value="">Seleccione una opción</option>
+                            <option value="Consulta">Consulta clínica o especialista</option>
+                            <option value="Resultados">Entrega de resultados</option>
+                            <option value="Estudio">Realización de estudio</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="especialidadGestion" class="form-label">Especialidad o Servicio:</label>
+                        <select id="especialidadGestion" class="form-select" required>
+                            <option value="">Seleccione una opción</option>
+                            <option value="Clinica Medica">Clínica Médica</option>
+                            <option value="Cardiologia">Cardiología</option>
+                            <option value="Pediatria">Pediatría</option>
+                            <option value="Traumatologia">Traumatología</option>
+                            <option value="Laboratorio">Laboratorio</option>
+                            <option value="Radiologia">Radiología</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="fechaGestion" class="form-label">Fecha:</label>
+                        <input type="date" id="fechaGestion" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="horaGestion" class="form-label">Hora:</label>
+                        <select id="horaGestion" class="form-select" required>
+                            <option value="">Seleccione un horario</option>
+                            <option value="08:00">08:00</option>
+                            <option value="09:00">09:00</option>
+                            <option value="10:00">10:00</option>
+                            <option value="11:00">11:00</option>
+                            <option value="12:00">12:00</option>
+                        </select>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-verde">Guardar Turno</button>
+                        <button type="button" id="btnCancelarFormulario" class="btn btn-secondary">Cancelar</button>
+                    </div>
+                </form>
             </div>
         </section>
     </div>
